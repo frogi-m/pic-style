@@ -1,0 +1,32 @@
+{
+  "schema_version": "provider_gate_v1",
+  "provider": "sdxl_ip_adapter_8gb_v1",
+  "status": "accepted",
+  "accepted_at": "2026-08-10T00:00:00+08:00",
+  "acceptance_source": "explicit_user_review",
+  "model_manifest_fingerprint": "4b42cfcbd6febc8c79a6970dcb3ff580b080d1a53aaaf4b908ab0a77c38a23d8",
+  "evaluation_inputs": {
+    "content_sha256": "2cba91ad6d5e29d374073358c4e509a2fad5cb2bd88aea6db50d5910bc28df09",
+    "style_sha256": "0b4488c3238a585d10a8b42d86fc4674bd70af609e35fe0da850aa44df81ef33"
+  },
+  "accepted_candidate": {
+    "relative_path": "benchmark-results/tuning-round-3/gate_02_tune_structure_first_impasto_768px_16effective.png",
+    "sha256": "2fee493d9d4b687db2d9fc8e7f189dec9575f413a146f8e9ebb9b67ac4db3ac2",
+    "width": 576,
+    "height": 768,
+    "scheduler": "DPMSolverMultistepScheduler",
+    "effective_steps": 16,
+    "style_scale": 0.85,
+    "denoise_strength": 0.42,
+    "guidance_scale": 6.0,
+    "seed": 1701
+  },
+  "engineering_gate": {
+    "cases_succeeded": 20,
+    "cases_total": 20,
+    "preview_p50_seconds": 5.8114,
+    "preview_p95_seconds": 6.3312,
+    "peak_reserved_vram_mib": 6572,
+    "ten_run_stability": true
+  }
+}

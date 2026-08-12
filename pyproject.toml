@@ -1,0 +1,78 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "photo-style-skill"
+version = "0.1.0"
+description = "Asynchronous, provider-neutral photo style transfer service for Web Agents"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+license = { text = "Proprietary" }
+dependencies = [
+  "alembic>=1.14,<2",
+  "celery[redis]>=5.5,<6",
+  "fastapi>=0.115,<1",
+  "httpx[socks]>=0.28,<1",
+  "pillow>=11,<13",
+  "prometheus-client>=0.21,<1",
+  "psycopg[binary]>=3.2,<4",
+  "pydantic>=2.10,<3",
+  "pydantic-settings>=2.6,<3",
+  "python-multipart>=0.0.20,<1",
+  "pyyaml>=6,<7",
+  "sqlalchemy>=2.0.36,<2.2",
+  "uvicorn[standard]>=0.32,<1",
+]
+
+[project.optional-dependencies]
+dev = [
+  "fakeredis[lua]>=2.37,<3",
+  "mypy>=1.13,<2",
+  "pytest>=8.3,<10",
+  "pytest-asyncio>=0.24,<2",
+  "ruff>=0.8,<1",
+]
+gpu = [
+  "accelerate>=1.2,<2",
+  "diffusers>=0.35.2,<0.36",
+  "peft>=0.14,<0.20",
+  "psutil>=6,<8",
+  "safetensors>=0.5,<1",
+  "torch>=2.2,<3",
+  "torchvision>=0.17,<1",
+  "transformers>=4.49,<5",
+]
+s3 = ["boto3>=1.35,<2"]
+
+[project.scripts]
+photo-style-api = "photo_style_skill.api.app:run"
+photo-style-hardware-report = "photo_style_skill.hardware:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/photo_style_skill"]
+
+[tool.pytest.ini_options]
+addopts = "-ra --strict-markers"
+testpaths = ["tests"]
+markers = [
+  "gpu: requires a CUDA-capable NVIDIA GPU and prepared local model weights",
+  "slow: long-running test excluded from ordinary CI",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "RUF"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+packages = ["photo_style_skill"]
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = ["boto3.*", "celery.*", "psutil.*", "yaml"]
+ignore_missing_imports = true

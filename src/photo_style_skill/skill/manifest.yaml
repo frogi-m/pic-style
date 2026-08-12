@@ -1,0 +1,178 @@
+name: photo_style_transfer
+version: 0.1.0
+description:
+  en: Asynchronously transfer the visual style of one to three references onto a content image while preserving configurable content structure.
+  zh-CN: 异步将一至三张参考图的视觉风格迁移到内容图，并按参数控制主体、布局和细节保持程度。
+async: true
+authentication:
+  tenant_header: X-Tenant-ID
+  api_key_header: X-API-Key
+  api_key_required_in_production: true
+endpoints:
+  upload_asset:
+    method: POST
+    path: /v1/assets
+    content_type: multipart/form-data
+  create_job:
+    method: POST
+    path: /v1/skills/photo-style-transfer/jobs
+    success_status: 202
+  get_job:
+    method: GET
+    path: /v1/skills/photo-style-transfer/jobs/{job_id}
+  cancel_job:
+    method: POST
+    path: /v1/skills/photo-style-transfer/jobs/{job_id}/cancel
+capabilities:
+  modes: [preserve_layout, recompose]
+  qualities: [preview, standard, high]
+  max_style_images: 3
+  max_outputs: 4
+  image_formats: [image/jpeg, image/png, image/webp]
+  max_output_long_edge: 768
+  default_timeout_seconds: 900
+  provider_neutral: true
+providers:
+  fake:
+    status: available
+    multi_style: true
+    embedding_cache: true
+    recommended_vram_gb: 0
+    use: development_and_contract_tests_only
+  sdxl_ip_adapter_8gb_v1:
+    status: available
+    multi_style: true
+    embedding_cache: true
+    recommended_vram_gb: 8
+    controlnet_tile_default: false
+    production_default: false
+    quality_gate: config/provider-gate.json
+data_retention:
+  original_input_hours_default: 24
+  normalized_intermediate_hours_default: 24
+  final_output_hours_default: 168
+  debug_artifacts_default: disabled
+  user_images_used_for_training: false
+input_schema:
+  type: object
+  additionalProperties: false
+  required: [content_image, style_images]
+  properties:
+    content_image:
+      $ref: "#/definitions/AssetRef"
+    style_images:
+      type: array
+      minItems: 1
+      maxItems: 3
+      items:
+        $ref: "#/definitions/StyleReference"
+    prompt:
+      type: string
+      maxLength: 1000
+      default: ""
+    negative_prompt:
+      type: string
+      maxLength: 1000
+      default: ""
+    content_description:
+      type: [string, "null"]
+      maxLength: 1000
+    style_description:
+      type: [string, "null"]
+      maxLength: 1000
+    mode:
+      type: string
+      enum: [preserve_layout, recompose]
+      default: preserve_layout
+    quality:
+      type: string
+      enum: [preview, standard, high]
+      default: standard
+    style_strength:
+      type: number
+      minimum: 0
+      maximum: 1
+      default: 0.7
+    content_strength:
+      type: number
+      minimum: 0
+      maximum: 1
+      default: 0.8
+    detail_strength:
+      type: number
+      minimum: 0
+      maximum: 1
+      default: 0.7
+    output_size:
+      type: [object, "null"]
+      description: Use either width plus height (multiples of 64) or long_edge; V1 maximum is 768.
+    seed:
+      type: [integer, "null"]
+      minimum: 0
+    num_outputs:
+      type: integer
+      minimum: 1
+      maximum: 4
+      default: 1
+    idempotency_key:
+      type: [string, "null"]
+      maxLength: 128
+    metadata:
+      type: object
+      default: {}
+      description: Deployment-limited JSON metadata; never use it for secrets.
+  definitions:
+    AssetRef:
+      type: object
+      additionalProperties: false
+      description: Exactly one field is required. Local filesystem paths are never accepted.
+      properties:
+        asset_id: {type: [string, "null"]}
+        url: {type: [string, "null"], format: uri, description: HTTPS and allowlist only}
+        inline_base64: {type: [string, "null"], description: Disabled by default}
+    StyleReference:
+      type: object
+      additionalProperties: false
+      required: [image]
+      properties:
+        image: {$ref: "#/definitions/AssetRef"}
+        weight: {type: [number, "null"], minimum: 0, maximum: 1}
+        description: {type: [string, "null"], maxLength: 1000}
+        exclude_content: {type: [string, "null"], maxLength: 1000}
+output_schema:
+  create_job:
+    type: object
+    required: [job_id, status, status_url, cancel_url, created_at, request_fingerprint, quality]
+  job_status:
+    type: object
+    required: [job_id, status, progress, stage, created_at, request_summary, warnings]
+    terminal_statuses: [completed, failed, cancelled, timed_out]
+    reproducibility_fields:
+      - result.seed
+      - result.provider
+      - result.provider_version
+      - result.model_versions
+      - result.normalized_parameters
+      - result.inference_parameters
+      - result.build_version
+errors:
+  - authentication_failed
+  - rate_limited
+  - invalid_request
+  - invalid_image
+  - unsupported_image_format
+  - image_too_large
+  - image_too_small
+  - asset_not_found
+  - asset_fetch_denied
+  - unsafe_input
+  - unsafe_output
+  - provider_unavailable
+  - model_not_ready
+  - generation_failed
+  - generation_out_of_memory
+  - generation_timed_out
+  - quality_gate_failed
+  - storage_failed
+  - cancelled
+  - internal_error

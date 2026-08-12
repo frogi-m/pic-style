@@ -1,0 +1,10 @@
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+WORKDIR /app
+COPY pyproject.toml README.md /app/
+COPY src /app/src
+RUN python -m pip install --no-cache-dir ".[s3]"
+RUN adduser --disabled-password --gecos "" appuser && mkdir -p /app/data && chown -R appuser:appuser /app
+USER appuser
+CMD ["python", "-m", "celery", "-A", "photo_style_skill.worker.celery_app:celery_app", "worker", "--pool=solo", "--concurrency=1", "--loglevel=INFO", "--queues=photo-style"]
